@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Safe Click Scanner – AI-powered phishing and malicious URL detection by Quantum Defenders." />
+  <meta name="keywords" content="phishing detection, URL scanner, cybersecurity, malware, safe browsing, AI security" />
+  <meta name="author" content="Quantum Defenders" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph -->
+  <meta property="og:title"       content="Safe Click Scanner – AI Phishing Detection" />
+  <meta property="og:description" content="Instantly detect phishing and malware URLs with AI." />
+  <meta property="og:type"        content="website" />
+
+  <title>{% block title %}Safe Click Scanner | Quantum Defenders{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body data-theme="dark">
+
+<!-- ══ Flash data injected for JS toast system ══ -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <span class="d-none flash-data"
+          data-msg="{{ message | e }}"
+          data-type="{{ category }}"></span>
+  {% endfor %}
+{% endwith %}
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="spinner-overlay" aria-hidden="true">
+  <div class="scanner-spinner" role="status" aria-label="Scanning">
+    <div class="spinner-ring"></div>
+    <div class="spinner-ring"></div>
+    <div class="spinner-ring"></div>
+  </div>
+  <p class="spinner-text"><i class="fas fa-shield-halved me-2"></i>Analysing URL…</p>
+</div>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="navbar navbar-expand-lg" role="navigation" aria-label="Main navigation">
+  <div class="container">
+
+    <a class="navbar-brand" href="{{ url_for('index') }}" aria-label="Safe Click Scanner Home">
+      <div class="brand-icon" aria-hidden="true"><i class="fas fa-shield-halved"></i></div>
+      <span>Safe Click Scanner</span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button"
+            data-bs-toggle="collapse" data-bs-target="#navMenu"
+            aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="fas fa-bars" style="color:var(--clr-cyan)"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-center gap-1" role="list">
+        <li class="nav-item" role="listitem">
+          <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
+             href="{{ url_for('index') }}" id="nav-home">
+            <i class="fas fa-house me-1" aria-hidden="true"></i>Home
+          </a>
+        </li>
+        <li class="nav-item" role="listitem">
+          <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+             href="{{ url_for('dashboard') }}" id="nav-dashboard">
+            <i class="fas fa-chart-bar me-1" aria-hidden="true"></i>Dashboard
+          </a>
+        </li>
+        <li class="nav-item" role="listitem">
+          <a class="nav-link {% if request.endpoint == 'history' %}active{% endif %}"
+             href="{{ url_for('history') }}" id="nav-history">
+            <i class="fas fa-clock-rotate-left me-1" aria-hidden="true"></i>History
+          </a>
+        </li>
+        <li class="nav-item" role="listitem">
+          <a class="nav-link {% if request.endpoint == 'about' %}active{% endif %}"
+             href="{{ url_for('about') }}" id="nav-about">
+            <i class="fas fa-circle-info me-1" aria-hidden="true"></i>About
+          </a>
+        </li>
+        <li class="nav-item" role="listitem">
+          <a class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}"
+             href="{{ url_for('contact') }}" id="nav-contact">
+            <i class="fas fa-users me-1" aria-hidden="true"></i>Team
+          </a>
+        </li>
+
+        <!-- Model Status Pill -->
+        <li class="nav-item ms-1" role="listitem">
+          {% if model_ready %}
+          <span class="model-pill model-pill-ready" title="ML model loaded and ready">
+            <i class="fas fa-robot" aria-hidden="true"></i> AI Ready
+          </span>
+          {% else %}
+          <span class="model-pill model-pill-warn" title="ML model not trained yet">
+            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i> No Model
+          </span>
+          {% endif %}
+        </li>
+
+        <!-- Theme Toggle -->
+        <li class="nav-item ms-1" role="listitem">
+          <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark/light mode"
+                  title="Toggle dark/light mode">
+            <i id="themeIcon" class="fas fa-sun" aria-hidden="true"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</nav>
+
+<!-- ══════════ PAGE CONTENT ══════════ -->
+<main id="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ═══════════════ FOOTER ══════════════ -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="row g-4">
+
+      <div class="col-lg-4">
+        <div class="footer-brand"><i class="fas fa-shield-halved me-2" aria-hidden="true"></i>Safe Click Scanner</div>
+        <p class="footer-desc">
+          AI-powered phishing and malicious URL detection built by
+          <strong>Quantum Defenders</strong> for B.Tech Final Year Project 2026.
+        </p>
+        <div class="d-flex gap-2 mt-3">
+          <span class="tech-chip">v{{ app_version }}</span>
+          {% if model_ready %}
+          <span class="tech-chip" style="color:var(--clr-green);border-color:rgba(16,185,129,0.3);">
+            <i class="fas fa-circle-check me-1"></i>Model Ready
+          </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-2 col-6">
+        <h3 class="footer-heading">Pages</h3>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('index') }}">Home</a></li>
+          <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+          <li><a href="{{ url_for('history') }}">History</a></li>
+          <li><a href="{{ url_for('about') }}">About</a></li>
+          <li><a href="{{ url_for('contact') }}">Team</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-2 col-6">
+        <h3 class="footer-heading">API</h3>
+        <ul class="footer-links">
+          <li><a href="/api/predict">POST /predict</a></li>
+          <li><a href="/api/history">GET /history</a></li>
+          <li><a href="/api/dashboard">GET /dashboard</a></li>
+          <li><a href="/api/download">GET /download</a></li>
+          <li><a href="/api/model">GET /model</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-4">
+        <h3 class="footer-heading">Technology Stack</h3>
+        <div class="d-flex flex-wrap gap-2">
+          {% for tech in ['Python 3.14', 'Flask 3.x', 'Scikit-learn 1.9', 'SQLite', 'Bootstrap 5', 'Chart.js 4'] %}
+          <span class="tech-chip">{{ tech }}</span>
+          {% endfor %}
+        </div>
+        <div class="mt-3" style="font-size:0.78rem;color:var(--clr-text-dim);">
+          <i class="fas fa-lock me-1"></i>Privacy-first — URLs are never visited.
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {{ year }} Safe Click Scanner — Quantum Defenders</span>
+      <span class="mx-2" aria-hidden="true">·</span>
+      <span>B.Tech CSE Final Year Project 2026</span>
+      <span class="mx-2" aria-hidden="true">·</span>
+      <a href="{{ url_for('api_dashboard') }}" style="color:inherit;">API Status</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast Container -->
+<div class="toast-container-custom" id="toastContainer" aria-live="polite"></div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Main Script -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

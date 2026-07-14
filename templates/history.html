@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Scan History | Safe Click Scanner{% endblock %}
+
+{% block content %}
+<div class="page-header" role="banner">
+  <div class="hero-grid" style="opacity:0.3;" aria-hidden="true"></div>
+  <div class="container">
+    <h1><i class="fas fa-clock-rotate-left me-3" style="color:var(--clr-cyan);" aria-hidden="true"></i>Scan History</h1>
+    <p>Review previously analysed URLs and their threat classifications.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="glass-card scroll-reveal">
+
+    <!-- Search & Filter Bar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <form method="GET" action="{{ url_for('history') }}" class="search-bar flex-grow-1" style="max-width:600px;" role="search">
+        <input type="text" name="search" class="search-input" placeholder="Search by URL…" value="{{ search }}" aria-label="Search URL" />
+        <select name="filter" class="filter-select" aria-label="Filter by classification">
+          <option value="">All Classifications</option>
+          <option value="safe"       {% if filter_by == 'safe' %}selected{% endif %}>Safe</option>
+          <option value="suspicious" {% if filter_by == 'suspicious' %}selected{% endif %}>Suspicious</option>
+          <option value="phishing"   {% if filter_by == 'phishing' %}selected{% endif %}>Phishing</option>
+          <option value="malware"    {% if filter_by == 'malware' %}selected{% endif %}>Malware</option>
+        </select>
+        <button type="submit" class="btn-primary-custom" style="padding:0.65rem 1rem;">
+          <i class="fas fa-search" aria-hidden="true"></i>
+        </button>
+        {% if search or filter_by %}
+        <a href="{{ url_for('history') }}" class="btn-outline-custom" title="Clear filters" style="padding:0.65rem 1rem;">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </a>
+        {% endif %}
+      </form>
+      
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('api_download') }}" class="btn-outline-custom" style="font-size:0.8rem;">
+          <i class="fas fa-download me-1" aria-hidden="true"></i>Export CSV
+        </a>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-responsive">
+      <table class="data-table" aria-label="Scan history records">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>URL</th>
+            <th>Prediction</th>
+            <th>Risk</th>
+            <th>Time (UTC)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if records %}
+            {% for row in records %}
+            <tr>
+              <td style="color:var(--clr-text-dim);font-family:var(--font-mono);font-size:0.75rem;">#{{ row.id }}</td>
+              <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono);font-size:0.8rem;" title="{{ row.url }}">
+                {{ row.url }}
+              </td>
+              <td>
+                <span class="badge-status badge-{{ row.prediction }}">{{ row.prediction }}</span>
+              </td>
+              <td>
+                <span style="font-weight:700;color:
+                  {% if row.risk_level == 'low' %}var(--clr-green)
+                  {% elif row.risk_level == 'medium' %}var(--clr-yellow)
+                  {% elif row.risk_level == 'high' %}var(--clr-orange)
+                  {% else %}var(--clr-red){% endif %}">
+                  {{ row.risk_level | capitalize }}
+                </span>
+                <span style="font-size:0.7rem;color:var(--clr-text-dim);margin-left:0.25rem;">({{ (row.confidence * 100)|round|int }}%)</span>
+              </td>
+              <td style="color:var(--clr-text-muted);font-size:0.8rem;">{{ row.timestamp[:16] }}</td>
+              <td>
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('view_result', record_id=row.id) }}" class="btn-outline-custom" style="padding:0.25rem 0.5rem;font-size:0.75rem;" title="View Report">
+                    <i class="fas fa-eye" aria-hidden="true"></i>
+                  </a>
+                  <form method="POST" action="{{ url_for('delete_record', record_id=row.id) }}" style="display:inline;" onsubmit="return confirm('Delete record #{{ row.id }}?');">
+                    <button type="submit" class="btn-outline-custom" style="padding:0.25rem 0.5rem;font-size:0.75rem;border-color:rgba(239,68,68,0.2);color:var(--clr-red);" title="Delete Record">
+                      <i class="fas fa-trash" aria-hidden="true"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-center py-5" style="color:var(--clr-text-dim);">
+                <i class="fas fa-folder-open fa-3x mb-3 d-block" style="opacity:0.3;" aria-hidden="true"></i>
+                No scan records found.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if pages > 1 %}
+    <nav class="pagination-custom" aria-label="History pagination">
+      {% if current_page > 1 %}
+      <a href="{{ url_for('history', page=current_page-1, search=search, filter=filter_by) }}" class="page-btn" aria-label="Previous page">
+        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+      </a>
+      {% endif %}
+
+      {% for p in range(1, pages + 1) %}
+        {% if p == 1 or p == pages or (p >= current_page - 2 and p <= current_page + 2) %}
+          <a href="{{ url_for('history', page=p, search=search, filter=filter_by) }}" 
+             class="page-btn {% if p == current_page %}active{% endif %}"
+             {% if p == current_page %}aria-current="page"{% endif %}>
+            {{ p }}
+          </a>
+        {% elif p == current_page - 3 or p == current_page + 3 %}
+          <span style="color:var(--clr-text-dim);padding:0 0.2rem;">&hellip;</span>
+        {% endif %}
+      {% endfor %}
+
+      {% if current_page < pages %}
+      <a href="{{ url_for('history', page=current_page+1, search=search, filter=filter_by) }}" class="page-btn" aria-label="Next page">
+        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      {% endif %}
+    </nav>
+    {% endif %}
+    <div class="text-center mt-3" style="font-size:0.75rem;color:var(--clr-text-dim);">
+      Showing page {{ current_page }} of {{ pages }} ({{ total }} total records)
+    </div>
+
+  </div>
+</div>
+{% endblock %}

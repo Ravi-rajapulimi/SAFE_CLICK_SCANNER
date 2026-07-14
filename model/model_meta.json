@@ -1,0 +1,162 @@
+{
+  "best_model": "Random Forest",
+  "accuracy": 100.0,
+  "precision": 100.0,
+  "recall": 100.0,
+  "f1_score": 100.0,
+  "comparisons": {
+    "Random Forest": 100.0,
+    "Logistic Regression": 100.0,
+    "Naive Bayes": 100.0,
+    "Decision Tree": 99.57
+  },
+  "all_metrics": {
+    "Random Forest": {
+      "accuracy": 100.0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0,
+      "train_time_s": 0.502,
+      "confusion_matrix": [
+        [
+          106,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          120,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          120,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          120
+        ]
+      ]
+    },
+    "Logistic Regression": {
+      "accuracy": 100.0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0,
+      "train_time_s": 0.065,
+      "confusion_matrix": [
+        [
+          106,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          120,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          120,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          120
+        ]
+      ]
+    },
+    "Naive Bayes": {
+      "accuracy": 100.0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0,
+      "train_time_s": 0.003,
+      "confusion_matrix": [
+        [
+          106,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          120,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          120,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          120
+        ]
+      ]
+    },
+    "Decision Tree": {
+      "accuracy": 99.57,
+      "precision": 99.58,
+      "recall": 99.57,
+      "f1_score": 99.57,
+      "train_time_s": 0.072,
+      "confusion_matrix": [
+        [
+          106,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          120,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          120,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          118
+        ]
+      ]
+    }
+  },
+  "vocabulary_size": 8326,
+  "ngram_range": [
+    2,
+    4
+  ],
+  "max_features": 15000,
+  "train_size": 1862,
+  "test_size": 466,
+  "label_map": {
+    "0": "safe",
+    "1": "phishing",
+    "2": "suspicious",
+    "3": "malware"
+  },
+  "trained_at": "2026-07-14T08:51:45.345515Z"
+}

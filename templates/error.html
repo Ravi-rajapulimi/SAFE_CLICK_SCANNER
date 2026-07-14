@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} | Safe Click Scanner{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="error-page">
+    <div class="glass-card text-center" style="padding:4rem 2rem;max-width:600px;width:100%;border-color:rgba(239,68,68,0.3);">
+      <div class="error-code mb-2">{{ code }}</div>
+      <h2 style="font-size:1.5rem;font-weight:800;color:var(--clr-heading);margin-bottom:1rem;">Oops! Something went wrong.</h2>
+      <p style="color:var(--clr-text-muted);font-size:1rem;margin-bottom:2.5rem;">{{ message }}</p>
+      
+      <a href="{{ url_for('index') }}" class="btn-primary-custom" style="padding:0.8rem 2rem;">
+        <i class="fas fa-house me-2"></i>Return Home
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

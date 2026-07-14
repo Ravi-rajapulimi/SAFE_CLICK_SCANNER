@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Safe Click Scanner – AI Phishing & Malware URL Detection{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero" aria-label="URL Scanner">
+
+  <!-- Background grid + particles -->
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="particles" aria-hidden="true"></div>
+
+  <div class="container hero-content">
+    <div class="row align-items-center g-5">
+
+      <!-- Left – text -->
+      <div class="col-lg-6">
+        <div class="hero-badge">
+          <span class="badge-dot" aria-hidden="true"></span>
+          AI-Powered Threat Detection
+        </div>
+
+        <h1 class="hero-title">
+          Detect
+          <span class="gradient-text">Phishing &amp;<br />Malicious URLs</span>
+          Instantly
+        </h1>
+
+        <p class="hero-subtitle">
+          Paste any URL and get an AI-driven security verdict in milliseconds.
+          Our Random Forest model analyses 30+ structural features — zero network
+          requests to the target site.
+        </p>
+
+        <!-- Typing demo -->
+        <div class="typing-wrapper" aria-hidden="true">
+          <i class="fas fa-terminal" style="color:var(--clr-cyan);font-size:0.75rem;"></i>
+          <span class="typing-text" id="typingText">https://google.com</span>
+          <span class="cursor"></span>
+        </div>
+
+        <!-- Scanner form -->
+        <form id="scanForm" method="POST" action="{{ url_for('scan') }}" novalidate aria-label="URL scanner form">
+          <div class="scanner-card">
+            <label for="urlInput" class="visually-hidden">Enter URL to scan</label>
+            <div class="scanner-input-group">
+              <input
+                type="url"
+                id="urlInput"
+                name="url"
+                class="scanner-input"
+                placeholder="https://example.com or paste any URL…"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                aria-required="true"
+                aria-describedby="scanHelp"
+              />
+              <button type="submit" id="scanBtn" class="btn-scan">
+                <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                Scan URL
+              </button>
+            </div>
+
+            <div id="scanHelp" class="d-flex align-items-center justify-content-between mt-3 flex-wrap gap-2">
+              <div class="stats-row" aria-label="Quick stats">
+                <div class="stat-item">
+                  <span class="stat-dot green" aria-hidden="true"></span>
+                  <span>30+ features</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-dot yellow" aria-hidden="true"></span>
+                  <span>&lt;50 ms latency</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-dot red" aria-hidden="true"></span>
+                  <span>Privacy-first</span>
+                </div>
+              </div>
+              <button type="button" id="pasteBtn" class="btn-outline-custom"
+                      style="padding:0.3rem 0.85rem;font-size:0.78rem;" aria-label="Paste URL from clipboard">
+                <i class="fas fa-clipboard me-1" aria-hidden="true"></i>Paste
+              </button>
+            </div>
+
+            {% if not model_ready %}
+            <div class="alert alert-warning d-flex align-items-center gap-2 mt-3 mb-0 p-2"
+                 style="border-radius:8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);font-size:0.8rem;color:#f59e0b;">
+              <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+              ML model not trained. Results use heuristics only.
+              Run: <code style="color:#fbbf24;">python model/train_model.py</code>
+            </div>
+            {% endif %}
+          </div>
+        </form>
+
+      </div><!-- /col-lg-6 -->
+
+      <!-- Right – info cards -->
+      <div class="col-lg-6">
+        <div class="row g-3">
+          {% set info_cards = [
+            ('fa-shield-halved',       'cyan',   'ML-Powered',     'Random Forest on 15k TF-IDF features.'),
+            ('fa-magnifying-glass',    'purple', '30+ Features',   'URL structure, entropy, keywords & more.'),
+            ('fa-bolt',                'green',  'Instant Results','Sub-50 ms prediction latency.'),
+            ('fa-lock',                'yellow', 'Privacy First',  'Target URL is never visited.'),
+            ('fa-chart-bar',           'blue',   'Analytics',      'Full history, charts & CSV export.'),
+            ('fa-code',                'orange', 'REST API',       'Integrate with any system via JSON API.'),
+          ] %}
+          {% for icon, clr, title, desc in info_cards %}
+          <div class="col-6 scroll-reveal">
+            <div class="feature-card">
+              <div class="feature-icon" style="background:rgba(0,212,255,0.06);color:var(--clr-{{ clr }});">
+                <i class="fas {{ icon }}" aria-hidden="true"></i>
+              </div>
+              <div class="feature-title">{{ title }}</div>
+              <div class="feature-desc">{{ desc }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div><!-- /row -->
+  </div>
+
+</section><!-- /hero -->
+
+<!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+<section class="py-5" aria-labelledby="how-it-works-heading">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 id="how-it-works-heading" class="section-title scroll-reveal">How It Works</h2>
+      <p class="section-subtitle scroll-reveal">
+        Four transparent steps from URL input to security verdict.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="glass-card" style="height:100%;">
+          {% set steps = [
+            ('1', 'Enter URL',         'Paste any URL — HTTP, HTTPS, shortened or raw IP.'),
+            ('2', 'Feature Extraction','30+ heuristics extracted: entropy, HTTPS, keywords, TLD, brand names…'),
+            ('3', 'AI Classification', 'Random Forest classifies as Safe, Suspicious, Phishing, or Malware.'),
+            ('4', 'View Report',       'See confidence score, risk meter, feature breakdown & recommendations.'),
+          ] %}
+          {% for num, title, desc in steps %}
+          <div class="step-card scroll-reveal">
+            <div class="step-number" aria-hidden="true">{{ num }}</div>
+            <div class="step-body">
+              <h5>{{ title }}</h5>
+              <p>{{ desc }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-6 scroll-reveal">
+        <div class="glass-card" style="height:100%;">
+          <h3 style="font-size:0.85rem;font-weight:700;color:var(--clr-text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1.25rem;">
+            <i class="fas fa-code me-2" style="color:var(--clr-cyan);" aria-hidden="true"></i>Quick API Example
+          </h3>
+          <pre style="background:var(--clr-bg);border:1px solid var(--clr-border);border-radius:var(--radius-md);padding:1rem;font-size:0.78rem;color:var(--clr-text-muted);overflow:auto;"><code>POST /api/predict HTTP/1.1
+Content-Type: application/json
+
+{
+  "url": "https://paypal-login.tk"
+}
+
+─────────────── Response ───────────────
+
+{
+  "id": 42,
+  "url": "https://paypal-login.tk",
+  "result": {
+    "prediction": "phishing",
+    "confidence": 96.4,
+    "risk_score": 95,
+    "risk_level": "critical"
+  },
+  "reasons": [
+    "⚠️ Uncommon TLD",
+    "⚠️ Brand keyword detected"
+  ]
+}</code></pre>
+          <div class="mt-3 d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('api_dashboard') }}" class="btn-outline-custom" style="font-size:0.78rem;padding:0.45rem 0.9rem;">
+              <i class="fas fa-chart-bar me-1" aria-hidden="true"></i>API Status
+            </a>
+            <a href="{{ url_for('about') }}" class="btn-outline-custom" style="font-size:0.78rem;padding:0.45rem 0.9rem;">
+              <i class="fas fa-book me-1" aria-hidden="true"></i>Docs
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

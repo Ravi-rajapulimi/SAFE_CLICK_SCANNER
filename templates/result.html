@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ result.display }} – {{ url[:60] }}{% if url|length > 60 %}…{% endif %} | Safe Click Scanner
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════ RESULT HERO ══════════════ -->
+<section class="result-hero" aria-label="Scan result for {{ url }}">
+  <div class="hero-grid" style="opacity:0.2;" aria-hidden="true"></div>
+
+  <div class="container position-relative" style="z-index:2;">
+    <div class="text-center mb-2">
+      <div class="verdict-badge {{ result.prediction }}"
+           role="status" aria-live="polite">
+        <i class="fas fa-{{ result.icon }}" aria-hidden="true"></i>
+        {{ result.display }}
+      </div>
+    </div>
+
+    <!-- Scanned URL -->
+    <div class="text-center mb-4">
+      <p style="color:var(--clr-text-dim);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Analysed URL</p>
+      <p style="font-family:var(--font-mono);font-size:0.9rem;color:var(--clr-text-muted);
+                word-break:break-all;max-width:720px;margin:0 auto;background:var(--clr-surface2);
+                padding:0.5rem 1rem;border-radius:var(--radius-md);border:1px solid var(--clr-border);">
+        {{ url }}
+      </p>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="d-flex gap-2 justify-content-center flex-wrap mb-4">
+      <a href="{{ url_for('index') }}" class="btn-primary-custom">
+        <i class="fas fa-redo me-1" aria-hidden="true"></i>Scan Another
+      </a>
+      <button onclick="copyToClipboard('{{ url }}','URL')" class="btn-outline-custom">
+        <i class="fas fa-copy me-1" aria-hidden="true"></i>Copy URL
+      </button>
+      <button onclick="copyToClipboard('{{ result.prediction }} | {{ result.confidence }}% confidence | Risk: {{ result.risk_score }}/100','Result')"
+              class="btn-outline-custom">
+        <i class="fas fa-share-nodes me-1" aria-hidden="true"></i>Copy Result
+      </button>
+      <a href="{{ url_for('history') }}" class="btn-outline-custom">
+        <i class="fas fa-clock-rotate-left me-1" aria-hidden="true"></i>History
+      </a>
+    </div>
+
+  </div>
+</section><!-- /result-hero -->
+
+<!-- ══════════════ MAIN CONTENT ══════════════ -->
+<div class="container pb-5">
+  <div class="row g-4">
+
+    <!-- ═══ LEFT COLUMN ═══ -->
+    <div class="col-lg-5">
+
+      <!-- Risk Meter -->
+      <div class="glass-card mb-4" role="region" aria-label="Risk meter">
+        <h2 style="font-size:0.8rem;font-weight:700;color:var(--clr-text-dim);text-transform:uppercase;
+                   letter-spacing:0.09em;margin-bottom:1rem;">
+          <i class="fas fa-gauge-high me-2" style="color:var(--clr-cyan);" aria-hidden="true"></i>Risk Score
+        </h2>
+
+        <div class="risk-meter">
+          <div class="risk-meter-label">
+            <span style="font-size:0.78rem;color:var(--clr-text-dim);">Risk Level</span>
+            <span class="risk-score-val
+              {% if result.risk_score < 30 %}
+                " style="color:var(--clr-green);">
+              {% elif result.risk_score < 65 %}
+                " style="color:var(--clr-yellow);">
+              {% else %}
+                " style="color:var(--clr-red);">
+              {% endif %}
+              {{ result.risk_score }}<small style="font-size:1rem;font-weight:600;">/100</small>
+            </span>
+          </div>
+          <div class="risk-bar-track" role="progressbar"
+               aria-valuenow="{{ result.risk_score }}" aria-valuemin="0" aria-valuemax="100"
+               aria-label="Risk score {{ result.risk_score }} out of 100">
+            <div class="risk-bar-fill {% if result.risk_score < 30 %}safe{% elif result.risk_score < 65 %}moderate{% else %}danger{% endif %}"
+                 data-pct="{{ result.risk_score }}"></div>
+          </div>
+          <div class="d-flex justify-content-between mt-1"
+               style="font-size:0.68rem;color:var(--clr-text-dim);">
+            <span>Low</span><span>Medium</span><span>Critical</span>
+          </div>
+        </div>
+
+        <!-- Confidence & risk level -->
+        <div class="row g-2 mt-1">
+          <div class="col-6">
+            <div style="background:var(--clr-surface2);border:1px solid var(--clr-border);
+                        border-radius:var(--radius-md);padding:0.85rem;text-align:center;">
+              <div style="font-size:1.4rem;font-weight:900;color:var(--clr-cyan);">
+                {{ result.confidence }}%
+              </div>
+              <div style="font-size:0.7rem;color:var(--clr-text-dim);text-transform:uppercase;
+                          letter-spacing:0.07em;margin-top:0.1rem;">Confidence</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div style="background:var(--clr-surface2);border:1px solid var(--clr-border);
+                        border-radius:var(--radius-md);padding:0.85rem;text-align:center;">
+              <div style="font-size:1.4rem;font-weight:900;
+                          color:{% if result.risk_level == 'low' %}var(--clr-green)
+                                {% elif result.risk_level == 'medium' %}var(--clr-yellow)
+                                {% elif result.risk_level == 'high' %}var(--clr-orange)
+                                {% else %}var(--clr-red){% endif %};">
+                {{ result.risk_level | capitalize }}
+              </div>
+              <div style="font-size:0.7rem;color:var(--clr-text-dim);text-transform:uppercase;
+                          letter-spacing:0.07em;margin-top:0.1rem;">Risk Level</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Probability distribution (shown only when ML model ran) -->
+        {% if result.all_proba %}
+        <div class="mt-3">
+          <div style="font-size:0.72rem;font-weight:700;color:var(--clr-text-dim);
+                      text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.6rem;">
+            Probability Breakdown
+          </div>
+          {% for label, pct in result.all_proba.items() %}
+          <div class="proba-bar-wrap">
+            <div class="proba-label">
+              <span>{{ label | capitalize }}</span>
+              <strong style="color:var(--clr-text);">{{ pct }}%</strong>
+            </div>
+            <div class="proba-bar">
+              <div class="proba-fill" data-pct="{{ pct }}"
+                   style="background:
+                     {% if label == 'safe' %}var(--clr-green)
+                     {% elif label == 'suspicious' %}var(--clr-yellow)
+                     {% else %}var(--clr-red){% endif %};"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div><!-- /risk meter card -->
+
+      <!-- URL Metadata -->
+      <div class="glass-card mb-4" role="region" aria-label="URL metadata">
+        <h2 style="font-size:0.8rem;font-weight:700;color:var(--clr-text-dim);text-transform:uppercase;
+                   letter-spacing:0.09em;margin-bottom:1rem;">
+          <i class="fas fa-link me-2" style="color:var(--clr-purple);" aria-hidden="true"></i>URL Metadata
+        </h2>
+        <div class="row g-1">
+          {% for key, val in metadata.items() %}
+          <div class="col-6" style="font-size:0.78rem;padding:0.25rem 0.5rem;">
+            <span style="color:var(--clr-text-dim);">{{ key.replace('_',' ') | title }}:</span>
+            <span style="color:var(--clr-text-muted);font-family:var(--font-mono);word-break:break-all;">
+              {% if val is string and val | length > 28 %}
+                {{ val[:28] }}…
+              {% else %}
+                {{ val }}
+              {% endif %}
+            </span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="glass-card">
+        <h2 style="font-size:0.8rem;font-weight:700;color:var(--clr-text-dim);text-transform:uppercase;
+                   letter-spacing:0.09em;margin-bottom:1rem;">
+          <i class="fas fa-lightbulb me-2" style="color:var(--clr-yellow);" aria-hidden="true"></i>Recommendations
+        </h2>
+        <ul style="list-style:none;padding:0;margin:0;" aria-label="Security recommendations">
+          {% if result.prediction == 'safe' %}
+          <li style="padding:0.45rem 0;font-size:0.85rem;color:var(--clr-text-muted);display:flex;gap:0.5rem;">
+            <i class="fas fa-circle-check" style="color:var(--clr-green);margin-top:2px;flex-shrink:0;" aria-hidden="true"></i>
+            This URL appears safe to visit. Always stay alert.
+          </li>
+          <li style="padding:0.45rem 0;font-size:0.85rem;color:var(--clr-text-muted);display:flex;gap:0.5rem;">
+            <i class="fas fa-circle-check" style="color:var(--clr-green);margin-top:2px;flex-shrink:0;" aria-hidden="true"></i>
+            Verify the domain matches the service you expect.
+          </li>
+          {% elif result.prediction == 'suspicious' %}
+          <li style="padding:0.45rem 0;font-size:0.85rem;color:var(--clr-text-muted);display:flex;gap:0.5rem;">
+            <i class="fas fa-triangle-exclamation" style="color:var(--clr-yellow);margin-top:2px;flex-shrink:0;" aria-hidden="true"></i>
+            Proceed with caution — verify the site's identity.
+          </li>
+          <li style="padding:0.45rem 0;font-size:0.85rem;color:var(--clr-text-muted);display:flex;gap:0.5rem;">
+            <i class="fas fa-triangle-exclamation" style="color:var(--clr-yellow);margin-top:2px;flex-shrink:0;" aria-hidden="true"></i>
+            Do not enter credentials until you confirm legitimacy.
+          </li>
+          {% else %}
+          <li style="padding:0.45rem 0;font-size:0.85rem;color:var(--clr-text-muted);display:flex;gap:0.5rem;">
+            <i class="fas fa-circle-xmark" style="color:var(--clr-red);margin-top:2px;flex-shrink:0;" aria-hidden="true"></i>
+            <strong>Do NOT visit this URL.</strong>
+          </li>
+          <li style="padding:0.45rem 0;font-size:0.85rem;color:var(--clr-text-muted);display:flex;gap:0.5rem;">
+            <i class="fas fa-circle-xmark" style="color:var(--clr-red);margin-top:2px;flex-shrink:0;" aria-hidden="true"></i>
+            Report this URL to your IT/security team.
+          </li>
+          <li style="padding:0.45rem 0;font-size:0.85rem;color:var(--clr-text-muted);display:flex;gap:0.5rem;">
+            <i class="fas fa-circle-xmark" style="color:var(--clr-red);margin-top:2px;flex-shrink:0;" aria-hidden="true"></i>
+            Change any credentials if you already visited it.
+          </li>
+          {% endif %}
+        </ul>
+      </div>
+
+    </div><!-- /col-lg-5 -->
+
+    <!-- ═══ RIGHT COLUMN ═══ -->
+    <div class="col-lg-7">
+
+      <!-- Risk Factors -->
+      <div class="glass-card mb-4" role="region" aria-label="Risk factors detected">
+        <h2 style="font-size:0.8rem;font-weight:700;color:var(--clr-text-dim);text-transform:uppercase;
+                   letter-spacing:0.09em;margin-bottom:1rem;">
+          <i class="fas fa-triangle-exclamation me-2" style="color:var(--clr-red);" aria-hidden="true"></i>
+          Risk Factors
+          <span class="badge-status badge-{{ result.prediction }} ms-2" style="font-size:0.68rem;">
+            {{ reasons | length }} detected
+          </span>
+        </h2>
+        <ul style="list-style:none;padding:0;margin:0;" aria-label="Detected risk factors">
+          {% for reason in reasons %}
+          <li style="padding:0.5rem 0.75rem;border-radius:var(--radius-sm);margin-bottom:0.35rem;
+                     font-size:0.85rem;color:var(--clr-text-muted);
+                     background:{% if reason.startswith('✅') %}rgba(16,185,129,0.05){% else %}rgba(239,68,68,0.05){% endif %};
+                     border:1px solid {% if reason.startswith('✅') %}rgba(16,185,129,0.15){% else %}rgba(239,68,68,0.12){% endif %};">
+            {{ reason }}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Extracted Features -->
+      <div class="glass-card" role="region" aria-label="Extracted URL features">
+        <h2 style="font-size:0.8rem;font-weight:700;color:var(--clr-text-dim);text-transform:uppercase;
+                   letter-spacing:0.09em;margin-bottom:1rem;">
+          <i class="fas fa-microscope me-2" style="color:var(--clr-cyan);" aria-hidden="true"></i>
+          Extracted Features
+          <span style="font-size:0.72rem;color:var(--clr-text-dim);font-weight:400;margin-left:0.5rem;">
+            {{ features | length }} total
+          </span>
+        </h2>
+
+        <div class="features-grid" role="list">
+          {% for name, value in features.items() %}
+          {% set is_bad = (
+            (name == 'uses_https'             and value == 0) or
+            (name == 'uses_ip_address'        and value == 1) or
+            (name == 'has_at_symbol'          and value == 1) or
+            (name == 'has_redirect'           and value == 1) or
+            (name == 'has_suspicious_keywords'and value == 1) or
+            (name == 'is_url_shortener'       and value == 1) or
+            (name == 'has_brand_keyword'      and value == 1) or
+            (name == 'has_dangerous_extension'and value == 1) or
+            (name == 'has_typosquatting'      and value == 1) or
+            (name == 'has_double_slash'       and value == 1)
+          ) %}
+          {% set is_good = (
+            (name == 'uses_https'     and value == 1) or
+            (name == 'legitimate_tld' and value == 1)
+          ) %}
+          <div class="feature-tag {% if is_bad %}negative{% elif is_good %}positive{% endif %}"
+               role="listitem"
+               title="{{ name.replace('_',' ') | title }}: {{ value }}">
+            {% if is_bad %}
+              <i class="fas fa-circle-xmark" style="font-size:0.7rem;" aria-hidden="true"></i>
+            {% elif is_good %}
+              <i class="fas fa-circle-check" style="font-size:0.7rem;" aria-hidden="true"></i>
+            {% else %}
+              <i class="fas fa-circle" style="font-size:0.6rem;opacity:0.4;" aria-hidden="true"></i>
+            {% endif %}
+            <span>{{ name.replace('_',' ')[:20] }}</span>
+            <strong style="margin-left:auto;">
+              {{ value if value is number and value != value|int else value|int }}
+            </strong>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Record ID reference -->
+        {% if record_id %}
+        <p style="font-size:0.72rem;color:var(--clr-text-dim);margin-top:1rem;text-align:right;">
+          <i class="fas fa-database me-1" aria-hidden="true"></i>Scan ID: #{{ record_id }}
+        </p>
+        {% endif %}
+      </div>
+
+    </div><!-- /col-lg-7 -->
+
+  </div><!-- /row -->
+</div>
+
+{% endblock %}

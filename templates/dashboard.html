@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Safe Click Scanner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+
+<!-- Inject dashboard data for dashboard.js -->
+<script id="dashboardData" type="application/json">
+{{ {
+  "daily_labels":   stats.daily_labels,
+  "daily_counts":   stats.daily_counts,
+  "weekly_labels":  stats.get("weekly_labels", []),
+  "weekly_counts":  stats.get("weekly_counts", []),
+  "category_labels":stats.category_labels,
+  "category_counts":stats.category_counts,
+  "comparisons":    model_meta.get("comparisons", {})
+} | tojson }}
+</script>
+
+<!-- Page Header -->
+<div class="page-header" role="banner">
+  <div class="hero-grid" style="opacity:0.3;" aria-hidden="true"></div>
+  <div class="container">
+    <h1><i class="fas fa-chart-bar me-3" style="color:var(--clr-cyan);" aria-hidden="true"></i>Security Dashboard</h1>
+    <p>Real-time threat intelligence and scan analytics.</p>
+  </div>
+</div>
+
+<div class="container py-4">
+
+  <!-- ═══ STAT CARDS ═══ -->
+  <div class="row g-3 mb-4" role="region" aria-label="Summary statistics">
+    {% set stat_cards = [
+      ('total',     'fa-shield-halved',         stats.total,        'Total Scans',    'linear-gradient(135deg,#00d4ff,#1e90ff)'),
+      ('safe',      'fa-circle-check',           stats.safe,         'Safe URLs',      'linear-gradient(135deg,#059669,#10b981)'),
+      ('phishing',  'fa-fish',                   stats.phishing,     'Phishing',       'linear-gradient(135deg,#dc2626,#ef4444)'),
+      ('suspicious','fa-triangle-exclamation',   stats.suspicious,   'Suspicious',     'linear-gradient(135deg,#d97706,#f59e0b)'),
+      ('malware',   'fa-bug',                    stats.malware,      'Malware',        'linear-gradient(135deg,#c2410c,#f97316)'),
+      ('today',     'fa-calendar-day',           stats.today,        "Today's Scans",  'linear-gradient(135deg,#6d28d9,#7c3aed)'),
+    ] %}
+    {% for key, icon, count, label, grad in stat_cards %}
+    <div class="col-lg-2 col-md-4 col-6">
+      <article class="stat-card scroll-reveal" style="--accent-grad:{{ grad }};"
+               aria-label="{{ label }}: {{ count }}">
+        <div class="stat-card-icon {{ key }}" aria-hidden="true">
+          <i class="fas {{ icon }}"></i>
+        </div>
+        <div class="stat-card-body">
+          <div class="stat-card-value" data-counter="{{ count }}">{{ count }}</div>
+          <div class="stat-card-label">{{ label }}</div>
+        </div>
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Additional stat row: weekly / monthly -->
+  <div class="row g-3 mb-4">
+    {% for label, val in [
+      ('This Week',  stats.get('this_week',  0)),
+      ('This Month', stats.get('this_month', 0)),
+      ('Threats',    (stats.phishing or 0) + (stats.malware or 0) + (stats.suspicious or 0)),
+    ] %}
+    <div class="col-md-4">
+      <div class="glass-card d-flex align-items-center gap-3 scroll-reveal">
+        <i class="fas fa-chart-line fa-2x" style="color:var(--clr-cyan);opacity:0.7;" aria-hidden="true"></i>
+        <div>
+          <div style="font-size:1.45rem;font-weight:900;color:var(--clr-heading);"
+               data-counter="{{ val }}">{{ val }}</div>
+          <div style="font-size:0.72rem;color:var(--clr-text-dim);text-transform:uppercase;letter-spacing:0.07em;">{{ label }}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ═══ CHARTS ROW ═══ -->
+  <div class="row g-4 mb-4" role="region" aria-label="Charts">
+    <!-- Daily Trend -->
+    <div class="col-lg-8 scroll-reveal">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">
+              <i class="fas fa-chart-line" style="color:var(--clr-cyan);" aria-hidden="true"></i>Daily Scan Trend
+            </div>
+            <div class="chart-card-subtitle">Scans over the last 7 days</div>
+          </div>
+        </div>
+        <div class="chart-container" style="height:230px;" role="img" aria-label="Daily scan trend chart">
+          <canvas id="dailyChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Pie -->
+    <div class="col-lg-4 scroll-reveal">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">
+              <i class="fas fa-chart-pie" style="color:var(--clr-purple);" aria-hidden="true"></i>Threat Distribution
+            </div>
+            <div class="chart-card-subtitle">By classification label</div>
+          </div>
+        </div>
+        <div class="chart-container" style="height:230px;" role="img" aria-label="Threat distribution doughnut chart">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ML + WEEKLY + ACTIVITY ═══ -->
+  <div class="row g-4 mb-4">
+
+    <!-- ML Model Card -->
+    <div class="col-lg-4 scroll-reveal">
+      <div class="model-card">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <i class="fas fa-robot" style="color:var(--clr-cyan);" aria-hidden="true"></i>
+          <span style="font-size:0.72rem;font-weight:700;color:var(--clr-text-muted);text-transform:uppercase;letter-spacing:0.06em;">
+            ML Model
+          </span>
+        </div>
+
+        {% if model_meta %}
+        <div class="model-accuracy" aria-label="Model accuracy {{ model_meta.get('accuracy','?') }} percent">
+          {{ model_meta.get('accuracy', '—') }}%
+        </div>
+        <div class="accuracy-label">Accuracy</div>
+
+        <!-- Precision / Recall / F1 -->
+        <div class="row g-2 mt-2 mb-2">
+          {% for metric, mkey in [('Precision','precision'),('Recall','recall'),('F1 Score','f1_score')] %}
+          <div class="col-4">
+            <div class="metric-pill">
+              <div class="metric-pill-value">{{ model_meta.get(mkey,'—') }}{% if model_meta.get(mkey) is number %}%{% endif %}</div>
+              <div class="metric-pill-label">{{ metric }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div style="font-size:0.78rem;color:var(--clr-text-dim);margin-top:0.25rem;">
+          <div><strong style="color:var(--clr-text-muted);">Algorithm:</strong> {{ model_meta.get('best_model','—') }}</div>
+          <div><strong style="color:var(--clr-text-muted);">Vocab Size:</strong> {{ model_meta.get('vocabulary_size', model_meta.get('max_features','—')) | int }}</div>
+          <div><strong style="color:var(--clr-text-muted);">Train Rows:</strong> {{ model_meta.get('train_size','—') }}</div>
+        </div>
+
+        <!-- Algorithm comparison bars -->
+        <div class="algo-comparison mt-3">
+          {% if model_meta.get('comparisons') %}
+            {% for algo, acc in model_meta.comparisons.items() %}
+            <div class="algo-row" aria-label="{{ algo }}: {{ acc }}%">
+              <span class="algo-name">{{ algo }}</span>
+              <div class="algo-bar-track">
+                <div class="algo-bar-fill" data-pct="{{ acc }}"></div>
+              </div>
+              <span class="algo-pct">{{ acc }}%</span>
+            </div>
+            {% endfor %}
+          {% else %}
+          <p style="font-size:0.78rem;color:var(--clr-text-dim);">Train the model to see comparison.</p>
+          {% endif %}
+        </div>
+
+        {% else %}
+        <p style="font-size:0.85rem;color:var(--clr-text-dim);margin-top:0.5rem;">
+          Model not trained yet.<br />
+          Run: <code style="color:var(--clr-cyan);">python model/train_model.py</code>
+        </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Weekly Bar Chart -->
+    <div class="col-lg-4 scroll-reveal">
+      <div class="chart-card" style="height:100%;">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">
+              <i class="fas fa-chart-column" style="color:var(--clr-blue);" aria-hidden="true"></i>Weekly Trend
+            </div>
+            <div class="chart-card-subtitle">Last 4 weeks</div>
+          </div>
+        </div>
+        <div class="chart-container" style="height:220px;" role="img" aria-label="Weekly scan bar chart">
+          <canvas id="weeklyChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="col-lg-4 scroll-reveal">
+      <div class="chart-card" style="height:100%;">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">
+              <i class="fas fa-clock-rotate-left" style="color:var(--clr-cyan);" aria-hidden="true"></i>Recent Scans
+            </div>
+            <div class="chart-card-subtitle">Latest 10 scans</div>
+          </div>
+          <a href="{{ url_for('history') }}" class="btn-outline-custom" style="font-size:0.75rem;padding:0.35rem 0.8rem;">
+            All <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="activity-feed" role="list" aria-label="Recent scan activity">
+          {% if stats.recent %}
+            {% for item in stats.recent %}
+            <div class="activity-item" role="listitem">
+              <span class="activity-dot {{ item.prediction }}" aria-hidden="true"></span>
+              <span class="activity-url" title="{{ item.url }}">{{ item.url }}</span>
+              <span class="badge-status badge-{{ item.prediction }}">{{ item.prediction }}</span>
+              <span class="activity-time">{{ item.timestamp[:16] }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="text-center py-4" style="color:var(--clr-text-dim);font-size:0.85rem;">
+            <i class="fas fa-database fa-2x mb-2 d-block" style="opacity:0.3;" aria-hidden="true"></i>
+            No scans yet.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ API REFERENCE ═══ -->
+  <div class="row g-4" role="region" aria-label="API reference">
+    <div class="col-12">
+      <div class="chart-card scroll-reveal">
+        <div class="chart-card-header mb-3">
+          <div class="chart-card-title">
+            <i class="fas fa-code" style="color:var(--clr-cyan);" aria-hidden="true"></i>REST API Endpoints
+          </div>
+        </div>
+        <div class="row g-2">
+          {% set endpoints = [
+            ('POST',   '/api/predict',         'Analyse a URL — returns prediction, confidence, features.'),
+            ('GET',    '/api/history',          'Paginated history. Params: page, search, filter, sort, dir.'),
+            ('GET',    '/api/dashboard',        'Dashboard statistics and chart data.'),
+            ('DELETE', '/api/history/{id}',     'Delete a scan record by ID.'),
+            ('GET',    '/api/download',         'Download all scan history as CSV.'),
+            ('GET',    '/api/model',            'Current ML model metadata and accuracy.'),
+            ('GET',    '/api/scan/{id}',        'Retrieve a single scan record.'),
+          ] %}
+          {% for method, path, desc in endpoints %}
+          <div class="col-lg-6">
+            <div class="endpoint-pill">
+              <span class="method-badge method-{{ method | lower }}">{{ method }}</span>
+              <div>
+                <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--clr-text);">{{ path }}</div>
+                <div style="font-size:0.75rem;color:var(--clr-text-dim);">{{ desc }}</div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

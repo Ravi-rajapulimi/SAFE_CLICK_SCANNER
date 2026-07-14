@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Scan Report #{{ record.id }} | Safe Click Scanner{% endblock %}
+
+{% block content %}
+<div class="page-header" role="banner">
+  <div class="hero-grid" style="opacity:0.3;" aria-hidden="true"></div>
+  <div class="container">
+    <h1><i class="fas fa-file-contract me-3" style="color:var(--clr-cyan);" aria-hidden="true"></i>Scan Report #{{ record.id }}</h1>
+    <p>Historical scan details for {{ record.url[:40] }}...</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4 justify-content-center">
+    
+    <div class="col-lg-8">
+      <div class="glass-card scroll-reveal">
+        <div class="d-flex justify-content-between align-items-start mb-4">
+          <div>
+            <div class="verdict-badge {{ record.prediction }}" style="padding:0.5rem 1.25rem;font-size:1rem;margin-bottom:0.5rem;">
+              {{ record.prediction | capitalize }}
+            </div>
+            <div style="font-family:var(--font-mono);color:var(--clr-text-muted);font-size:0.9rem;word-break:break-all;">
+              {{ record.url }}
+            </div>
+          </div>
+          <div class="text-end">
+            <div style="font-size:0.75rem;color:var(--clr-text-dim);">Scanned At</div>
+            <div style="font-size:0.85rem;color:var(--clr-text);">{{ record.timestamp }}</div>
+          </div>
+        </div>
+
+        <div class="divider-gradient"></div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-sm-4 text-center">
+            <div style="font-size:0.75rem;color:var(--clr-text-dim);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;">Confidence</div>
+            <div style="font-size:1.5rem;font-weight:900;color:var(--clr-cyan);">{{ (record.confidence * 100)|round|int }}%</div>
+          </div>
+          <div class="col-sm-4 text-center">
+            <div style="font-size:0.75rem;color:var(--clr-text-dim);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;">Risk Level</div>
+            <div style="font-size:1.5rem;font-weight:900;color:
+              {% if record.risk_level == 'low' %}var(--clr-green)
+              {% elif record.risk_level == 'medium' %}var(--clr-yellow)
+              {% else %}var(--clr-red){% endif %};">
+              {{ record.risk_level | capitalize }}
+            </div>
+          </div>
+          <div class="col-sm-4 text-center">
+            <div style="font-size:0.75rem;color:var(--clr-text-dim);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;">Status</div>
+            <div style="font-size:1rem;font-weight:700;color:var(--clr-text);margin-top:0.4rem;">
+              <i class="fas fa-check-circle me-1" style="color:var(--clr-green);"></i>{{ record.status | capitalize }}
+            </div>
+          </div>
+        </div>
+
+        <!-- System Meta -->
+        <h3 style="font-size:0.85rem;font-weight:700;color:var(--clr-text-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;margin-top:2rem;">
+          <i class="fas fa-server me-2"></i>Client Meta
+        </h3>
+        <div style="background:var(--clr-surface2);border:1px solid var(--clr-border);border-radius:var(--radius-md);padding:1rem;">
+          <div class="row g-2" style="font-size:0.8rem;">
+            <div class="col-sm-6">
+              <span style="color:var(--clr-text-dim);">IP Address:</span> 
+              <span style="color:var(--clr-text);font-family:var(--font-mono);">{{ record.ip_address }}</span>
+            </div>
+            <div class="col-sm-6">
+              <span style="color:var(--clr-text-dim);">Browser:</span> 
+              <span style="color:var(--clr-text);">{{ record.browser }}</span>
+            </div>
+            <div class="col-12 mt-2">
+              <span style="color:var(--clr-text-dim);display:block;margin-bottom:0.2rem;">User Agent:</span> 
+              <span style="color:var(--clr-text-muted);font-family:var(--font-mono);font-size:0.75rem;">{{ record.user_agent }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-5">
+          <a href="{{ url_for('history') }}" class="btn-outline-custom">
+            <i class="fas fa-arrow-left me-2"></i>Back to History
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

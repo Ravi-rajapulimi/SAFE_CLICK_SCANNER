@@ -1,0 +1,34 @@
+# ─── Safe Click Scanner – Python Dependencies ────────────────────────────────
+# Team: Quantum Defenders | B.Tech Final Year Project 2026
+#
+# Install:  pip install -r requirements.txt
+# NOTE: All versions below ship pre-built wheels for Windows/Linux/macOS.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Web Framework ─────────────────────────────────────────────────────────────
+Flask==3.0.3
+Jinja2==3.1.4
+Werkzeug==3.0.3
+Flask-WTF==1.2.1
+
+# ── Rate Limiting ─────────────────────────────────────────────────────────────
+Flask-Limiter==3.7.0
+
+# ── Machine Learning (pre-built wheels) ───────────────────────────────────────
+scikit-learn==1.4.2
+numpy==1.26.4
+pandas==2.2.2
+joblib==1.4.2
+
+# ── URL Feature Extraction ────────────────────────────────────────────────────
+tldextract==5.1.2
+validators==0.33.0
+requests==2.32.3
+beautifulsoup4==4.12.3
+urllib3==2.2.2
+
+# ── Production Server ─────────────────────────────────────────────────────────
+gunicorn==22.0.0
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+python-dotenv==1.0.1

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}About | Safe Click Scanner{% endblock %}
+
+{% block content %}
+<div class="page-header" role="banner">
+  <div class="hero-grid" style="opacity:0.3;" aria-hidden="true"></div>
+  <div class="container">
+    <h1><i class="fas fa-circle-info me-3" style="color:var(--clr-cyan);" aria-hidden="true"></i>About the Project</h1>
+    <p>Architecture, Machine Learning Pipeline, and API Documentation.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+
+      <div class="glass-card mb-5 scroll-reveal">
+        <h2 class="section-title h4 mb-3">Project Objective</h2>
+        <p style="color:var(--clr-text-muted);line-height:1.75;">
+          <strong>Safe Click Scanner</strong> is a B.Tech Final Year Project developed by the <strong>Quantum Defenders</strong> team. 
+          The objective is to build an intelligent, privacy-first web application capable of detecting phishing websites, 
+          malware URLs, and suspicious domains using Machine Learning. Unlike traditional scanners, it does not rely solely 
+          on blacklists; it extracts over 30 structural and lexical features from the URL itself, allowing it to detect 
+          zero-day threats with sub-100ms latency.
+        </p>
+      </div>
+
+      <div class="glass-card mb-5 scroll-reveal">
+        <h2 class="section-title h4 mb-3">Machine Learning Pipeline</h2>
+        <div class="row g-4 mt-2">
+          <div class="col-md-4 text-center">
+            <div class="feature-icon mx-auto" style="color:var(--clr-cyan);"><i class="fas fa-database"></i></div>
+            <h5 class="text-white mt-3 mb-2" style="font-size:0.95rem;">1. Data Collection</h5>
+            <p style="font-size:0.85rem;color:var(--clr-text-dim);">A balanced dataset of 2,400 synthetic URLs representing Safe, Phishing, Suspicious, and Malware categories.</p>
+          </div>
+          <div class="col-md-4 text-center">
+            <div class="feature-icon mx-auto" style="color:var(--clr-purple);"><i class="fas fa-microscope"></i></div>
+            <h5 class="text-white mt-3 mb-2" style="font-size:0.95rem;">2. Feature Extraction</h5>
+            <p style="font-size:0.85rem;color:var(--clr-text-dim);">TF-IDF vectorisation (character n-grams 2-4, 15,000 features) captures hidden obfuscation patterns.</p>
+          </div>
+          <div class="col-md-4 text-center">
+            <div class="feature-icon mx-auto" style="color:var(--clr-green);"><i class="fas fa-brain"></i></div>
+            <h5 class="text-white mt-3 mb-2" style="font-size:0.95rem;">3. Classification</h5>
+            <p style="font-size:0.85rem;color:var(--clr-text-dim);">A Random Forest Classifier trained to map extracted features to a multi-class threat probability.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card scroll-reveal">
+        <h2 class="section-title h4 mb-4">Architecture Stack</h2>
+        <div class="table-responsive">
+          <table class="data-table" style="width:100%;">
+            <tbody>
+              <tr>
+                <td style="width:120px;font-weight:700;color:var(--clr-cyan);">Frontend</td>
+                <td>HTML5, CSS3 (Custom Design System), Vanilla JS, Chart.js, Bootstrap 5</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:var(--clr-purple);">Backend</td>
+                <td>Python 3, Flask, SQLite (WAL mode), Gunicorn</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:var(--clr-green);">Machine Learning</td>
+                <td>Scikit-learn, Pandas, Numpy, Joblib, TF-IDF Vectorizer</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:var(--clr-yellow);">Security</td>
+                <td>Flask-Limiter (Rate limiting), Input Sanitisation, Parameterised Queries</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

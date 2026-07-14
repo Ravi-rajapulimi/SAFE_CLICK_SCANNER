@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Team | Safe Click Scanner{% endblock %}
+
+{% block content %}
+<div class="page-header" role="banner">
+  <div class="hero-grid" style="opacity:0.3;" aria-hidden="true"></div>
+  <div class="container">
+    <h1><i class="fas fa-users me-3" style="color:var(--clr-cyan);" aria-hidden="true"></i>The Team</h1>
+    <p>Meet the Quantum Defenders.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="text-center mb-5 scroll-reveal">
+    <div class="d-inline-flex align-items-center justify-content-center" 
+         style="width:80px;height:80px;border-radius:24px;background:var(--grad-primary);box-shadow:0 8px 32px rgba(0,212,255,0.4);margin-bottom:1.5rem;">
+      <i class="fas fa-shield-halved fa-2x text-white"></i>
+    </div>
+    <h2 class="section-title">Quantum Defenders</h2>
+    <p style="color:var(--clr-text-muted);">B.Tech Final Year Project &mdash; Class of 2026</p>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    
+    <!-- Team Member 1 -->
+    <div class="col-lg-4 col-md-6 scroll-reveal">
+      <div class="glass-card text-center" style="padding:2.5rem 1.5rem;">
+        <div style="width:90px;height:90px;border-radius:50%;background:rgba(0,212,255,0.1);border:2px solid var(--clr-cyan);
+                    display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;">
+          <i class="fas fa-user-astronaut fa-2x" style="color:var(--clr-cyan);"></i>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;color:var(--clr-heading);margin-bottom:0.25rem;">Project Lead</h3>
+        <p style="font-size:0.85rem;color:var(--clr-cyan);margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.05em;">AI/ML Engineer</p>
+        <p style="font-size:0.85rem;color:var(--clr-text-dim);line-height:1.6;">
+          Architected the Machine Learning pipeline, trained the Random Forest model, and designed the heuristic feature extraction logic.
+        </p>
+      </div>
+    </div>
+
+    <!-- Team Member 2 -->
+    <div class="col-lg-4 col-md-6 scroll-reveal">
+      <div class="glass-card text-center" style="padding:2.5rem 1.5rem;">
+        <div style="width:90px;height:90px;border-radius:50%;background:rgba(124,58,237,0.1);border:2px solid var(--clr-purple);
+                    display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;">
+          <i class="fas fa-user-ninja fa-2x" style="color:var(--clr-purple);"></i>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;color:var(--clr-heading);margin-bottom:0.25rem;">Full Stack Dev</h3>
+        <p style="font-size:0.85rem;color:var(--clr-purple);margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.05em;">Backend & API</p>
+        <p style="font-size:0.85rem;color:var(--clr-text-dim);line-height:1.6;">
+          Developed the Flask application, implemented the SQLite database schema, built the REST API, and integrated rate limiting.
+        </p>
+      </div>
+    </div>
+
+    <!-- Team Member 3 -->
+    <div class="col-lg-4 col-md-6 scroll-reveal">
+      <div class="glass-card text-center" style="padding:2.5rem 1.5rem;">
+        <div style="width:90px;height:90px;border-radius:50%;background:rgba(16,185,129,0.1);border:2px solid var(--clr-green);
+                    display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;">
+          <i class="fas fa-user-secret fa-2x" style="color:var(--clr-green);"></i>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;color:var(--clr-heading);margin-bottom:0.25rem;">UI/UX Designer</h3>
+        <p style="font-size:0.85rem;color:var(--clr-green);margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.05em;">Frontend Engineer</p>
+        <p style="font-size:0.85rem;color:var(--clr-text-dim);line-height:1.6;">
+          Created the custom glassmorphism design system, interactive dashboards with Chart.js, and responsive Jinja2 templates.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
